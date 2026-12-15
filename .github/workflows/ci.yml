@@ -1,0 +1,82 @@
+name: CI
+
+# Reusable verification gate: runs on every PR and is called by the deploy workflow.
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  services:
+    name: Test resolvers + GraphQL server
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [resolvers, graphql-server]
+    defaults:
+      run:
+        working-directory: services/${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: services/${{ matrix.service }}/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  frontend:
+    name: Test + build frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          retention-days: 7
+
+  infra:
+    name: Test + synth infrastructure
+    needs: [frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+      - name: Install dependencies
+        run: |
+          npm ci --prefix services/resolvers
+          npm ci --prefix infra
+      - run: npm run typecheck --prefix infra
+      - run: npm test --prefix infra
+      - name: cdk synth (validates both stages, no AWS credentials needed)
+        working-directory: infra
+        env:
+          CDK_DEFAULT_REGION: ap-south-1
+        run: |
+          npx cdk synth -c stage=dev --quiet
+          npx cdk synth -c stage=prod --quiet

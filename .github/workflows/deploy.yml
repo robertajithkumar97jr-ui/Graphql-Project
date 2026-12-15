@@ -1,0 +1,50 @@
+name: Deploy
+
+# main -> verify -> dev -> smoke test -> prod (manual approval) -> smoke test -> auto-rollback on failure
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write # OIDC: short-lived AWS credentials, no stored access keys
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false # never interrupt a deployment half-way
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  deploy-dev:
+    name: Deploy dev
+    needs: verify
+    uses: ./.github/workflows/_deploy-stage.yml
+    with:
+      stage: dev
+      environment: dev
+    secrets: inherit
+
+  deploy-prod:
+    name: Deploy prod
+    needs: deploy-dev
+    uses: ./.github/workflows/_deploy-stage.yml
+    with:
+      stage: prod
+      environment: prod # configure "Required reviewers" on this GitHub environment = approval gate
+    secrets: inherit
+
+  rollback-prod:
+    name: Roll back prod
+    needs: deploy-prod
+    if: failure() && needs.deploy-prod.result == 'failure'
+    uses: ./.github/workflows/_deploy-stage.yml
+    with:
+      stage: prod
+      environment: prod
+      # Redeploy the last commit that was live before this push
+      ref: ${{ github.event.before }}
+      smoke_test: true
+    secrets: inherit

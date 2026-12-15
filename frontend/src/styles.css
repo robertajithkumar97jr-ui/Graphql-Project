@@ -1,0 +1,17 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1c2430; }
+main { max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+header { display: flex; justify-content: space-between; align-items: center; }
+h1 { margin: 0; }
+.error { background: #fde8e8; color: #9b1c1c; padding: .6rem .8rem; border-radius: 6px; }
+.stats { display: flex; gap: .75rem; flex-wrap: wrap; margin: 1rem 0; }
+.stats div { background: #fff; border-radius: 8px; padding: .6rem 1rem; box-shadow: 0 1px 2px #0001; }
+form { display: flex; gap: .5rem; margin-bottom: 1rem; }
+form input { flex: 1; padding: .6rem; border: 1px solid #cbd2dc; border-radius: 6px; }
+button { padding: .45rem .8rem; border: 0; border-radius: 6px; background: #2b5fd9; color: #fff; cursor: pointer; }
+button:disabled { background: #b8c0cc; cursor: not-allowed; }
+ul { list-style: none; padding: 0; }
+li { display: flex; gap: .6rem; align-items: center; background: #fff; padding: .6rem .8rem; margin-bottom: .5rem; border-radius: 8px; box-shadow: 0 1px 2px #0001; }
+li .title { flex: 1; }
+li.done .title { text-decoration: line-through; color: #7a8594; }
+li.empty { justify-content: center; color: #7a8594; }
+small { color: #7a8594; }

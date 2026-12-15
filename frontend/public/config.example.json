@@ -1,0 +1,6 @@
+{
+  "region": "us-east-1",
+  "graphqlEndpoint": "https://xxxxxxxx.appsync-api.us-east-1.amazonaws.com/graphql",
+  "userPoolId": "us-east-1_XXXXXXXXX",
+  "userPoolClientId": "xxxxxxxxxxxxxxxxxxxxxxxxxx"
+}
