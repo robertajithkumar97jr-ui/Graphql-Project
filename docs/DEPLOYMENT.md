@@ -18,8 +18,7 @@ cd infra && npm ci && npx cdk bootstrap aws://$ACCOUNT/$AWS_REGION
 # Let GitHub Actions deploy via OIDC (no access keys)
 aws cloudformation deploy --stack-name github-oidc-tasks \
   --template-file bootstrap/github-oidc.yaml --capabilities CAPABILITY_NAMED_IAM \
-  --parameter-overrides GitHubOrg=<your-org-or-user> GitHubRepo=<your-repo>
-aws cloudformation describe-stacks --stack-name github-oidc-tasks \
+  --parameter-overrides GitHubOrg=<your-org-or-user> GitHubRepo=<your-repo>aws cloudformation describe-stacks --stack-name github-oidc-tasks \
   --query "Stacks[0].Outputs[?OutputKey=='DeployRoleArn'].OutputValue" --output text
 ```
 
@@ -54,7 +53,7 @@ npx cdk deploy --all -c stage=dev -c alertEmail=you@example.com
 First deploy takes ~20 min (RDS + NAT + CloudFront). Confirm the SNS subscription email.
 Outputs: `SiteUrl` (frontend), `GraphqlUrl` (AppSync), `UserPoolId`, `UserPoolClientId`.
 
-Optional context flags: `-c readReplica=true`, `-c provisionedConcurrency=true`, `-c reservedConcurrency=20`.
+Optional context flags: `-c codeDeploy=true` (canary Lambda rollback; needs CodeDeploy activated on the account), `-c readReplica=true`, `-c provisionedConcurrency=true`, `-c reservedConcurrency=20`.
 
 ## 4. Test
 

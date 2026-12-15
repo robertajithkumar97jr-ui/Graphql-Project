@@ -10,7 +10,7 @@ import { MonitoringStack } from '../lib/monitoring-stack';
 
 const env = { account: '111111111111', region: 'us-east-1' };
 
-function build(isProd: boolean) {
+function build(isProd: boolean, codeDeploy = false) {
   const app = new cdk.App();
   const backend = new BackendStack(app, 'b', {
     env,
@@ -19,6 +19,7 @@ function build(isProd: boolean) {
     natGateways: 1,
     readReplica: isProd,
     provisionedConcurrency: false,
+    codeDeploy,
   });
   const dist = fs.mkdtempSync(path.join(os.tmpdir(), 'dist-'));
   fs.writeFileSync(path.join(dist, 'index.html'), '<html></html>');
@@ -77,8 +78,12 @@ describe('stacks', { timeout: 120_000 }, () => {
     backend.resourceCountIs('AWS::ApplicationAutoScaling::ScalableTarget', 1);
   });
 
-  it('every Lambda deployment is guarded by CodeDeploy', () => {
-    backend.resourceCountIs('AWS::CodeDeploy::DeploymentGroup', 3);
+  it('CodeDeploy is off by default (account may not be activated for it)', () => {
+    backend.resourceCountIs('AWS::CodeDeploy::DeploymentGroup', 0);
+  });
+
+  it('with codeDeploy=true every Lambda deployment is guarded by CodeDeploy', () => {
+    build(false, true).backend.resourceCountIs('AWS::CodeDeploy::DeploymentGroup', 3);
   });
 
   it('frontend bucket is private and CloudFront redirects to HTTPS', () => {

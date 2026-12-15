@@ -43,8 +43,13 @@ Resources:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
               StringLike:
-                # Only workflows from THIS repo's main branch or its dev/prod environments
+                # Only THIS repo's main branch and its dev/prod environments.
+                # GitHub's current sub claim embeds numeric ids ("owner@123/repo@456:..."), so we
+                # match that form with "@*" and keep the classic form for older tokens.
                 token.actions.githubusercontent.com:sub:
+                  - !Sub repo:${GitHubOrg}@*/${GitHubRepo}@*:ref:refs/heads/main
+                  - !Sub repo:${GitHubOrg}@*/${GitHubRepo}@*:environment:dev
+                  - !Sub repo:${GitHubOrg}@*/${GitHubRepo}@*:environment:prod
                   - !Sub repo:${GitHubOrg}/${GitHubRepo}:ref:refs/heads/main
                   - !Sub repo:${GitHubOrg}/${GitHubRepo}:environment:dev
                   - !Sub repo:${GitHubOrg}/${GitHubRepo}:environment:prod

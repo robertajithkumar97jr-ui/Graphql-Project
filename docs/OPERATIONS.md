@@ -51,7 +51,7 @@ Defence in depth - each layer catches a different failure:
 |---|---|---|
 | 1 | Any CloudFormation resource fails to create/update (bad template, quota, IAM) | **CloudFormation rolls the stack back** to the last good state; CI job fails |
 | 2 | New Fargate image crashes or fails health checks | **ECS deployment circuit breaker** stops the rollout and restores the previous task definition |
-| 3 | New Lambda version throws errors | **CodeDeploy** shifts the `live` alias gradually (prod: 10 % canary for 5 min, dev: immediate) and **rolls back to the previous version** if the alias error alarm fires. AppSync always calls the alias, so a rollback needs no API change |
+| 3 | New Lambda version throws errors (**opt-in**: deploy with `-c codeDeploy=true`; the AWS account must be activated for CodeDeploy, otherwise stack creation fails with "needs a subscription for the service") | **CodeDeploy** shifts the `live` alias gradually (prod: 10 % canary for 5 min, dev: immediate) and **rolls back to the previous version** if the alias error alarm fires. AppSync always calls the alias, so a rollback needs no API change |
 | 4 | Deployment succeeds but the smoke test fails (site down, auth broken) | `rollback-prod` job redeploys `github.event.before`, the previous commit, then smoke-tests it |
 | 5 | Bug found later | **Manual rollback**: Actions → *Manual rollback* → pick stage + known-good commit SHA |
 

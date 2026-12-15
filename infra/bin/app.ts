@@ -29,6 +29,8 @@ const backend = new BackendStack(app, `${prefix}-backend`, {
   readReplica: flag('readReplica', isProd),
   reservedConcurrency: ctx('reservedConcurrency') ? Number(ctx('reservedConcurrency')) : undefined,
   provisionedConcurrency: flag('provisionedConcurrency', false),
+  // Off by default: brand-new AWS accounts must be activated for CodeDeploy first.
+  codeDeploy: flag('codeDeploy', false),
 });
 
 const frontend = new FrontendStack(app, `${prefix}-frontend`, {

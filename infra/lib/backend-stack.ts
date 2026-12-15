@@ -13,6 +13,7 @@ export interface BackendStackProps extends cdk.StackProps {
   readReplica: boolean;
   reservedConcurrency?: number;
   provisionedConcurrency: boolean;
+  codeDeploy: boolean;
 }
 
 /**
@@ -66,6 +67,7 @@ export class BackendStack extends cdk.Stack {
       graphqlServerUrl: this.server.url,
       reservedConcurrency: props.reservedConcurrency,
       provisionedConcurrency: props.provisionedConcurrency,
+      codeDeploy: props.codeDeploy,
     });
     this.api = this.apiConstruct.api;
     this.userPool = this.apiConstruct.userPool;

@@ -21,6 +21,8 @@ export interface ApiProps {
   graphqlServerUrl: string;
   reservedConcurrency?: number;
   provisionedConcurrency: boolean;
+  /** Canary traffic shifting + alarm rollback for Lambdas (needs CodeDeploy enabled on the account). */
+  codeDeploy: boolean;
 }
 
 export interface ResolverFn {
@@ -118,22 +120,25 @@ export class Api extends Construct {
       // rolls back automatically if the alias error alarm fires - this is the Lambda rollback path.
       const alias = new lambda.Alias(this, `${name}Live`, { aliasName: 'live', version: fn.currentVersion });
       const provisioned = allowProvisioned && props.provisionedConcurrency;
-      new codedeploy.LambdaDeploymentGroup(this, `${name}Deploy`, {
-        alias,
-        deploymentConfig:
-          props.isProd && !provisioned // provisioned concurrency cannot be combined with weighted aliases
-            ? codedeploy.LambdaDeploymentConfig.CANARY_10PERCENT_5MINUTES
-            : codedeploy.LambdaDeploymentConfig.ALL_AT_ONCE,
-        alarms: [
-          new cloudwatch.Alarm(this, `${name}RollbackAlarm`, {
-            alarmDescription: `Triggers automatic rollback of ${name} during a deployment`,
-            metric: alias.metricErrors({ period: Duration.minutes(1), statistic: 'Sum' }),
-            threshold: 1,
-            evaluationPeriods: 1,
-            treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
-          }),
-        ],
-      });
+      // Opt-in (-c codeDeploy=true): the AWS account must be activated for CodeDeploy first.
+      if (props.codeDeploy) {
+        new codedeploy.LambdaDeploymentGroup(this, `${name}Deploy`, {
+          alias,
+          deploymentConfig:
+            props.isProd && !provisioned // provisioned concurrency cannot be combined with weighted aliases
+              ? codedeploy.LambdaDeploymentConfig.CANARY_10PERCENT_5MINUTES
+              : codedeploy.LambdaDeploymentConfig.ALL_AT_ONCE,
+          alarms: [
+            new cloudwatch.Alarm(this, `${name}RollbackAlarm`, {
+              alarmDescription: `Triggers automatic rollback of ${name} during a deployment`,
+              metric: alias.metricErrors({ period: Duration.minutes(1), statistic: 'Sum' }),
+              threshold: 1,
+              evaluationPeriods: 1,
+              treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+            }),
+          ],
+        });
+      }
 
       if (provisioned) {
         // Warm capacity that follows utilisation (removes cold starts for the hot read path).
