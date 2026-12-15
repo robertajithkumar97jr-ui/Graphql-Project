@@ -32,7 +32,7 @@ const backend = new BackendStack(app, `${prefix}-backend`, {
   // Off by default: brand-new AWS accounts must be activated for CodeDeploy first.
   codeDeploy: flag('codeDeploy', false),
   // Free-plan AWS accounts reject backup retention above 1 day (use -c backupDays=14 on paid plans).
-  backupDays: ctx('backupDays') ? Number(ctx('backupDays')) : isProd ? 7 : 1,
+  backupDays: ctx('backupDays') ? Number(ctx('backupDays')) : 1,
 });
 
 const frontend = new FrontendStack(app, `${prefix}-frontend`, {

@@ -46,7 +46,9 @@ jobs:
   rollback-prod:
     name: Roll back prod
     needs: deploy-prod
-    if: failure() && needs.deploy-prod.result == 'failure'
+    # Only meaningful on pushes: manual runs have no "previous commit" (github.event.before is empty),
+    # and CloudFormation has already rolled the failed stack back by itself.
+    if: failure() && needs.deploy-prod.result == 'failure' && github.event_name == 'push'
     uses: ./.github/workflows/_deploy-stage.yml
     with:
       stage: prod
