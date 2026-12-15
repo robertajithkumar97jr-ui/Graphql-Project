@@ -14,6 +14,7 @@ export interface BackendStackProps extends cdk.StackProps {
   reservedConcurrency?: number;
   provisionedConcurrency: boolean;
   codeDeploy: boolean;
+  backupDays: number;
 }
 
 /**
@@ -39,6 +40,7 @@ export class BackendStack extends cdk.Stack {
       securityGroup: this.network.dbSg,
       isProd: props.isProd,
       readReplica: props.readReplica,
+      backupDays: props.backupDays,
     });
 
     // Random 48-char key shared by the resolver Lambda and the private GraphQL server.

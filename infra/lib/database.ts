@@ -9,6 +9,8 @@ export interface DatabaseProps {
   securityGroup: ec2.ISecurityGroup;
   isProd: boolean;
   readReplica: boolean;
+  /** Automated backup retention. AWS free-plan accounts only allow 1. */
+  backupDays: number;
 }
 
 export class Database extends Construct {
@@ -36,7 +38,7 @@ export class Database extends Construct {
       storageEncrypted: true,
       multiAz: props.isProd,
       // Backups must be on for read replicas.
-      backupRetention: Duration.days(props.isProd ? 14 : 1),
+      backupRetention: Duration.days(props.backupDays),
       deletionProtection: props.isProd,
       removalPolicy: props.isProd ? RemovalPolicy.SNAPSHOT : RemovalPolicy.DESTROY,
       autoMinorVersionUpgrade: true,

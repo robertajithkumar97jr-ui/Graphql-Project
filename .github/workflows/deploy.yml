@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      deploy_prod:
+        description: Also deploy to PROD (costs extra; needs a full-featured AWS account)
+        type: boolean
+        default: false
 
 permissions:
   id-token: write # OIDC: short-lived AWS credentials, no stored access keys
@@ -30,6 +35,8 @@ jobs:
   deploy-prod:
     name: Deploy prod
     needs: deploy-dev
+    # Pushes to main only deploy dev. Prod runs when started manually with deploy_prod = true.
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_prod
     uses: ./.github/workflows/_deploy-stage.yml
     with:
       stage: prod

@@ -20,6 +20,7 @@ function build(isProd: boolean, codeDeploy = false) {
     readReplica: isProd,
     provisionedConcurrency: false,
     codeDeploy,
+    backupDays: isProd ? 7 : 1,
   });
   const dist = fs.mkdtempSync(path.join(os.tmpdir(), 'dist-'));
   fs.writeFileSync(path.join(dist, 'index.html'), '<html></html>');
