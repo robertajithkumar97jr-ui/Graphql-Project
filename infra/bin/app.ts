@@ -47,6 +47,17 @@ const frontend = new FrontendStack(app, `${prefix}-frontend`, {
   certificateArn: ctx('certificateArn'), // ACM certificate in us-east-1
 });
 
+// Separate website for the GraphQL backend (query editor + live events), on its own CloudFront URL.
+new FrontendStack(app, `${prefix}-backend-ui`, {
+  env,
+  stage,
+  isProd,
+  distPath: path.join(__dirname, '../../frontend/dist-backend'),
+  graphqlEndpoint: backend.api.graphqlUrl,
+  userPoolId: backend.userPool.userPoolId,
+  userPoolClientId: backend.userPoolClient.userPoolClientId,
+});
+
 new MonitoringStack(app, `${prefix}-monitoring`, {
   env,
   stage,

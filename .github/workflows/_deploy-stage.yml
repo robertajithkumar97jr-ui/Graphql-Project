@@ -74,6 +74,7 @@ jobs:
           API=$(out backend GraphqlUrl)
 
           echo "Site: $SITE"
+          echo "GraphQL backend site: $(out backend-ui SiteUrl)"
           curl -fsS --retry 5 --retry-delay 5 -o /dev/null "$SITE/"
           curl -fsS "$SITE/config.json" | grep -q "$API"
 

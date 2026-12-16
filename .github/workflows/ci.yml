@@ -51,7 +51,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: frontend-dist
-          path: frontend/dist
+          path: |
+            frontend/dist
+            frontend/dist-backend
           retention-days: 7
 
   infra:
@@ -66,7 +68,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: frontend-dist
-          path: frontend/dist
+          path: frontend
       - name: Install dependencies
         run: |
           npm ci --prefix services/resolvers

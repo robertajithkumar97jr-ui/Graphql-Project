@@ -1,0 +1,17 @@
+body { margin: 0; font-family: system-ui, sans-serif; background: #111827; color: #e5e7eb; }
+.console { max-width: 1200px; margin: 0 auto; padding: 1.25rem; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+h1 { margin: 0 0 .25rem; font-size: 1.5rem; }
+h2 { font-size: .85rem; color: #9ca3af; margin: 1rem 0 .4rem; }
+code { color: #9ca3af; font-size: .75rem; word-break: break-all; }
+nav { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; }
+.console button { padding: .5rem .9rem; border: 0; border-radius: 6px; background: #e10098; color: #fff; cursor: pointer; }
+.console button.example { background: #1f2937; border: 1px solid #374151; }
+.console button:disabled { background: #4b5563; cursor: not-allowed; }
+.panes { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+textarea, pre { box-sizing: border-box; width: 100%; margin: 0 0 .5rem; padding: .75rem; border-radius: 8px; border: 1px solid #374151; background: #0b1020; color: #e5e7eb; font: 13px/1.5 ui-monospace, Consolas, monospace; }
+textarea { height: 360px; resize: vertical; }
+pre { height: 360px; overflow: auto; }
+pre.events { height: 160px; color: #86efac; }
+.error { color: #fca5a5; padding: 1rem; }
+@media (max-width: 800px) { .panes { grid-template-columns: 1fr; } }
